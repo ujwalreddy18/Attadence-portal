@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Attendance Portal – Login</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">🎓</div>
+    <h1 class="auth-title">Student Attendance Portal</h1>
+    <p class="auth-sub">University Management System</p>
+
+    <div class="tab-group">
+      <button class="tab active" data-role="student" onclick="setRole('student', this)">Student</button>
+      <button class="tab" data-role="staff" onclick="setRole('staff', this)">Staff / Admin</button>
+    </div>
+
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="you@university.edu" required />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••" required />
+      </div>
+      <div id="error-msg" class="error-msg hidden"></div>
+      <button type="submit" class="btn-primary" id="login-btn">Login</button>
+    </form>
+
+    <p class="auth-hint">
+      Demo – Student: <b>arjun@student.edu</b> / student123<br/>
+      Staff: <b>rajesh@university.edu</b> / staff123<br/>
+      Admin: <b>admin@university.edu</b> / admin123
+    </p>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Dashboard</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">🎓 AttendPortal</div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" onclick="showSection('dashboard', this)">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <a href="#" class="nav-item" onclick="showSection('my-attendance', this)">
+        <span class="nav-icon">📋</span> My Attendance
+      </a>
+      <a href="#" class="nav-item" onclick="showSection('subjects', this)">
+        <span class="nav-icon">📚</span> Subjects
+      </a>
+      <a href="#" class="nav-item" onclick="showSection('profile', this)">
+        <span class="nav-icon">👤</span> Profile
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="logout()">🚪 Logout</button>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="main">
+    <header class="topbar">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-user">
+        <span class="avatar" id="user-avatar">A</span>
+        <span id="user-name">Student</span>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <section id="section-dashboard" class="section active">
+        <h2 class="section-heading">My Overview</h2>
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-total">–</div>
+            <div class="stat-label">Total Subjects</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-value" id="stat-avg">–</div>
+            <div class="stat-label">Avg Attendance</div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-value" id="stat-low">–</div>
+            <div class="stat-label">Below 75%</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-value" id="stat-safe">–</div>
+            <div class="stat-label">Above 75%</div>
+          </div>
+        </div>
+
+        <h3 class="subsection-heading">Subject-wise Attendance</h3>
+        <div class="table-wrap">
+          <table class="data-table" id="dashboard-table">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Code</th>
+                <th>Present</th>
+                <th>Total</th>
+                <th>Attendance %</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-tbody">
+              <tr><td colspan="6" class="loading-row">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MY ATTENDANCE -->
+      <section id="section-my-attendance" class="section">
+        <h2 class="section-heading">Attendance Details</h2>
+        <div class="filter-bar">
+          <select id="att-subject-filter" onchange="filterAttendance()">
+            <option value="">All Subjects</option>
+          </select>
+          <select id="att-status-filter" onchange="filterAttendance()">
+            <option value="">All Status</option>
+            <option value="present">Present</option>
+            <option value="absent">Absent</option>
+            <option value="late">Late</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Subject</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Status</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="attendance-tbody">
+              <tr><td colspan="6" class="loading-row">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SUBJECTS -->
+      <section id="section-subjects" class="section">
+        <h2 class="section-heading">My Subjects</h2>
+        <div class="cards-grid" id="subjects-grid">
+          <div class="loading-row">Loading...</div>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="section-profile" class="section">
+        <h2 class="section-heading">My Profile</h2>
+        <div class="profile-card" id="profile-card">
+          <div class="loading-row">Loading...</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/student.js"></script>
+</body>
+</html>

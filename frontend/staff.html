@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Staff Dashboard</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">🎓 AttendPortal</div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" onclick="showSection('dashboard', this)">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <a href="#" class="nav-item" onclick="showSection('mark-attendance', this)">
+        <span class="nav-icon">✅</span> Mark Attendance
+      </a>
+      <a href="#" class="nav-item" onclick="showSection('sessions', this)">
+        <span class="nav-icon">📅</span> Sessions
+      </a>
+      <a href="#" class="nav-item" onclick="showSection('students', this)">
+        <span class="nav-icon">👥</span> Students
+      </a>
+      <a href="#" class="nav-item" onclick="showSection('reports', this)">
+        <span class="nav-icon">📈</span> Reports
+      </a>
+      <a href="#" class="nav-item admin-only hidden" onclick="showSection('manage-subjects', this)">
+        <span class="nav-icon">📚</span> Subjects
+      </a>
+      <a href="#" class="nav-item admin-only hidden" onclick="showSection('manage-staff', this)">
+        <span class="nav-icon">🧑‍🏫</span> Staff
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="logout()">🚪 Logout</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-user">
+        <span class="avatar" id="user-avatar">S</span>
+        <span id="user-name">Staff</span>
+        <span class="role-badge" id="role-badge">Faculty</span>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <section id="section-dashboard" class="section active">
+        <h2 class="section-heading">Overview</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="st-students">–</div>
+            <div class="stat-label">Total Students</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-value" id="st-sessions">–</div>
+            <div class="stat-label">Sessions Today</div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-value" id="st-low">–</div>
+            <div class="stat-label">Low Attendance (&lt;75%)</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-value" id="st-subjects">–</div>
+            <div class="stat-label">Subjects</div>
+          </div>
+        </div>
+
+        <h3 class="subsection-heading">Recent Sessions</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Date</th><th>Subject</th><th>Time</th><th>Room</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="recent-sessions-tbody">
+              <tr><td colspan="6" class="loading-row">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MARK ATTENDANCE -->
+      <section id="section-mark-attendance" class="section">
+        <h2 class="section-heading">Mark Attendance</h2>
+
+        <div class="form-card">
+          <h3 class="form-card-title">Step 1 – Select or Create Session</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Subject</label>
+              <select id="att-subject-id">
+                <option value="">Select subject</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Session Date</label>
+              <input type="date" id="att-date"/>
+            </div>
+            <div class="form-group">
+              <label>Start Time</label>
+              <input type="time" id="att-start"/>
+            </div>
+            <div class="form-group">
+              <label>End Time</label>
+              <input type="time" id="att-end"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Room No.</label>
+              <input type="text" id="att-room" placeholder="e.g. A101"/>
+            </div>
+            <div class="form-group">
+              <label>Topic Covered</label>
+              <input type="text" id="att-topic" placeholder="e.g. Linked Lists"/>
+            </div>
+            <div class="form-group">
+              <label>Session Type</label>
+              <select id="att-type">
+                <option value="lecture">Lecture</option>
+                <option value="lab">Lab</option>
+                <option value="tutorial">Tutorial</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="createSessionAndLoad()">Load Students →</button>
+        </div>
+
+        <div class="form-card" id="attendance-sheet" style="display:none">
+          <h3 class="form-card-title">Step 2 – Mark Each Student</h3>
+          <div class="quick-actions">
+            <button class="btn-sm btn-green" onclick="markAll('present')">✅ Mark All Present</button>
+            <button class="btn-sm btn-red"   onclick="markAll('absent')">❌ Mark All Absent</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>#</th><th>Enrollment No</th><th>Student Name</th><th>Status</th><th>Remarks</th></tr>
+              </thead>
+              <tbody id="att-sheet-tbody"></tbody>
+            </table>
+          </div>
+          <button class="btn-primary" onclick="submitAttendance()">Submit Attendance</button>
+          <div id="att-submit-msg" class="success-msg hidden"></div>
+        </div>
+      </section>
+
+      <!-- SESSIONS -->
+      <section id="section-sessions" class="section">
+        <h2 class="section-heading">Class Sessions</h2>
+        <div class="filter-bar">
+          <select id="sess-subject-filter" onchange="loadSessions()">
+            <option value="">All Subjects</option>
+          </select>
+          <input type="date" id="sess-date-filter" onchange="loadSessions()"/>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Date</th><th>Subject</th><th>Time</th><th>Room</th><th>Topic</th><th>Status</th></tr>
+            </thead>
+            <tbody id="sessions-tbody">
+              <tr><td colspan="6" class="loading-row">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- STUDENTS -->
+      <section id="section-students" class="section">
+        <h2 class="section-heading">Students</h2>
+        <div class="filter-bar">
+          <input type="text" id="student-search" placeholder="Search by name or enrollment..." oninput="filterStudents()"/>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Enrollment No</th><th>Name</th><th>Email</th><th>Program</th><th>Semester</th><th>Status</th></tr>
+            </thead>
+            <tbody id="students-tbody">
+              <tr><td colspan="6" class="loading-row">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="section-reports" class="section">
+        <h2 class="section-heading">Reports</h2>
+        <div class="form-card">
+          <h3 class="form-card-title">Low Attendance Report</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Threshold (%)</label>
+              <input type="number" id="report-threshold" value="75" min="0" max="100"/>
+            </div>
+            <div class="form-group" style="align-self:flex-end">
+              <button class="btn-primary" onclick="loadLowAttendance()">Generate Report</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap" id="report-table-wrap" style="display:none">
+          <table class="data-table">
+            <thead>
+              <tr><th>Student</th><th>Enrollment</th><th>Subject</th><th>Present</th><th>Total</th><th>%</th></tr>
+            </thead>
+            <tbody id="report-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MANAGE SUBJECTS (admin) -->
+      <section id="section-manage-subjects" class="section">
+        <h2 class="section-heading">Manage Subjects</h2>
+        <div class="form-card">
+          <h3 class="form-card-title">Add Subject</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Subject Name</label>
+              <input type="text" id="sub-name" placeholder="e.g. Data Structures"/>
+            </div>
+            <div class="form-group">
+              <label>Subject Code</label>
+              <input type="text" id="sub-code" placeholder="e.g. CS201"/>
+            </div>
+            <div class="form-group">
+              <label>Program</label>
+              <select id="sub-program"></select>
+            </div>
+            <div class="form-group">
+              <label>Semester</label>
+              <input type="number" id="sub-semester" min="1" max="8" value="1"/>
+            </div>
+            <div class="form-group">
+              <label>Credits</label>
+              <input type="number" id="sub-credits" value="3"/>
+            </div>
+            <div class="form-group">
+              <label>Type</label>
+              <select id="sub-type">
+                <option value="theory">Theory</option>
+                <option value="lab">Lab</option>
+                <option value="elective">Elective</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="addSubject()">Add Subject</button>
+          <div id="sub-msg" class="success-msg hidden"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Name</th><th>Code</th><th>Program</th><th>Semester</th><th>Credits</th><th>Type</th></tr>
+            </thead>
+            <tbody id="subjects-tbody">
+              <tr><td colspan="6" class="loading-row">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MANAGE STAFF (admin) -->
+      <section id="section-manage-staff" class="section">
+        <h2 class="section-heading">Manage Staff</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Employee ID</th><th>Name</th><th>Email</th><th>Designation</th><th>Role</th><th>Department</th></tr>
+            </thead>
+            <tbody id="staff-tbody">
+              <tr><td colspan="6" class="loading-row">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/staff.js"></script>
+</body>
+</html>
